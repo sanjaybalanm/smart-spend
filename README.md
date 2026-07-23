@@ -80,3 +80,15 @@ To utilize cloud sync and authentication, you need the backend running:
    uvicorn main:app --reload
    ```
    *The API will be available at `http://127.0.0.1:8000/docs`.*
+
+---
+
+## 🗺️ Project Roadmap & Status
+
+- [x] **Phase 1:** Project Scaffolding & Architecture (Backend & Android Base)
+- [x] **Phase 2:** Core Backend Setup (PostgreSQL, DB Models, JWT Authentication)
+- [ ] **Phase 3 (Current):** Core Android App (Jetpack Compose UI, Splash Screen, Login/Registration)
+- [ ] **Phase 4:** Expense Management & Budgeting (Backend APIs + Android UI)
+- [ ] **Phase 5:** AI Integration & Receipts (Google ML Kit OCR, Gemini AI, Voice Entry)
+- [ ] **Phase 6:** Cloud Sync & Offline Support (Room Database Sync)
+- [ ] **Phase 7:** Analytics, Notifications, Reports, and Final Polish
