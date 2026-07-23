@@ -1,6 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import os
+from . import models
+from .database import engine
+from .routers import users
+
+models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="SmartSpend API",
