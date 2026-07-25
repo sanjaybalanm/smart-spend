@@ -45,14 +45,19 @@ Follow these steps to run the frontend application on your machine:
    * Launch Android Studio.
    * Click on **Open** and select the `android/` directory from this repository.
    
-2. **Gradle Sync:**
-   * Wait a few moments for Android Studio to index the files and sync Gradle. It will automatically download Jetpack Compose, Room, Hilt, and other dependencies.
+2. **Fix Firewall/TLS Issues (If Applicable):**
+   * If your Gradle Sync fails with a `Tag mismatch!` or `AEADBadTagException` error due to a strict network firewall:
+   * Go to **File -> Settings** -> **Build, Execution, Deployment** -> **Build Tools** -> **Gradle**.
+   * Change "Gradle wrapper" to **"Local installation"** and point it to a locally downloaded Gradle path (e.g., `C:\Gradle\gradle-8.4`).
    
-3. **Start the Emulator:**
+3. **Gradle Sync:**
+   * Click **Sync Project with Gradle Files** (the elephant icon). It will automatically download Jetpack Compose, Room, Hilt, and other dependencies.
+   
+4. **Start the Emulator:**
    * Go to the **Device Manager** in Android Studio.
    * Click the **Play** button next to your virtual device to launch the emulator.
 
-4. **Run the App:**
+5. **Run the App:**
    * Select `app` in the run configurations dropdown at the top toolbar.
    * Click the **Run** button (green play icon) or press `Shift + F10`.
    * The app will compile, install onto the emulator, and launch automatically.
@@ -87,8 +92,8 @@ To utilize cloud sync and authentication, you need the backend running:
 
 - [x] **Phase 1:** Project Scaffolding & Architecture (Backend & Android Base)
 - [x] **Phase 2:** Core Backend Setup (PostgreSQL, DB Models, JWT Authentication)
-- [ ] **Phase 3 (Current):** Core Android App (Jetpack Compose UI, Splash Screen, Login/Registration)
-- [ ] **Phase 4:** Expense Management & Budgeting (Backend APIs + Android UI)
-- [ ] **Phase 5:** AI Integration & Receipts (Google ML Kit OCR, Gemini AI, Voice Entry)
-- [ ] **Phase 6:** Cloud Sync & Offline Support (Room Database Sync)
-- [ ] **Phase 7:** Analytics, Notifications, Reports, and Final Polish
+- [x] **Phase 3:** Core Android App (Jetpack Compose UI, Splash Screen, Login/Registration)
+- [x] **Phase 4:** Expense Management & Budgeting (Backend APIs + Android UI)
+- [x] **Phase 5:** AI Integration & Receipts (Google ML Kit OCR, Gemini AI, Voice Entry)
+- [x] **Phase 6:** Cloud Sync & Offline Support (Room Database Sync)
+- [x] **Phase 7:** Analytics, Notifications, Reports, and Final Polish

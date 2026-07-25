@@ -31,3 +31,54 @@ class TokenData(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
+
+# --- Phase 4 Schemas ---
+
+class ExpenseCategoryBase(BaseModel):
+    name: str
+    icon: Optional[str] = None
+    is_custom: bool = False
+
+class ExpenseCategoryResponse(ExpenseCategoryBase):
+    id: str
+
+    class Config:
+        from_attributes = True
+
+class ExpenseBase(BaseModel):
+    amount: float
+    merchant: Optional[str] = None
+    date: Optional[datetime] = None
+    category_id: str
+    payment_method: Optional[str] = None
+    notes: Optional[str] = None
+    location: Optional[str] = None
+
+class ExpenseCreate(ExpenseBase):
+    pass
+
+class ExpenseResponse(ExpenseBase):
+    id: str
+    user_id: str
+    date: datetime
+    category: Optional[ExpenseCategoryResponse] = None
+
+    class Config:
+        from_attributes = True
+
+class BudgetBase(BaseModel):
+    amount: float
+    period: str # "monthly", "weekly"
+    category_id: Optional[str] = None
+    start_date: datetime
+    end_date: datetime
+
+class BudgetCreate(BudgetBase):
+    pass
+
+class BudgetResponse(BudgetBase):
+    id: str
+    user_id: str
+
+    class Config:
+        from_attributes = True
