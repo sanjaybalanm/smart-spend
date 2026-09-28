@@ -11,6 +11,7 @@ import com.sanjaybalanm.smartspend.ui.screens.home.HomeScreen
 import com.sanjaybalanm.smartspend.ui.screens.expenses.AddExpenseScreen
 
 import com.sanjaybalanm.smartspend.ui.screens.analytics.AnalyticsScreen
+import com.sanjaybalanm.smartspend.ui.screens.calendar.CalendarScreen
 
 sealed class Screen(val route: String) {
     object Splash : Screen("splash")
@@ -19,6 +20,9 @@ sealed class Screen(val route: String) {
     object Home : Screen("home")
     object AddExpense : Screen("add_expense")
     object Analytics : Screen("analytics")
+    object Calendar : Screen("calendar")
+    object AiConsultant : Screen("ai_consultant")
+    object PurchaseAdvisor : Screen("purchase_advisor")
 }
 
 @Composable
@@ -66,6 +70,15 @@ fun AppNavigation() {
                 },
                 onNavigateToAnalytics = {
                     navController.navigate(Screen.Analytics.route)
+                },
+                onNavigateToCalendar = {
+                    navController.navigate(Screen.Calendar.route)
+                },
+                onNavigateToAiConsultant = {
+                    navController.navigate(Screen.AiConsultant.route)
+                },
+                onNavigateToPurchaseAdvisor = {
+                    navController.navigate(Screen.PurchaseAdvisor.route)
                 }
             )
         }
@@ -83,6 +96,31 @@ fun AppNavigation() {
             AnalyticsScreen(
                 onNavigateBack = {
                     navController.popBackStack()
+                }
+            )
+        }
+        composable(Screen.Calendar.route) {
+            CalendarScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable(Screen.AiConsultant.route) {
+            com.sanjaybalanm.smartspend.ui.screens.ai.AiConsultantScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable(Screen.PurchaseAdvisor.route) {
+            com.sanjaybalanm.smartspend.ui.screens.ai.PurchaseAdvisorScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                },
+                onNavigateToAddExpense = { productName, price, category ->
+                    // Navigate to add expense and pass args if supported, currently basic popBackStack or go to AddExpense
+                    navController.navigate(Screen.AddExpense.route)
                 }
             )
         }

@@ -23,19 +23,43 @@ class HomeViewModel : ViewModel() {
             initialValue = 0.0
         )
 
-    private val _budgetLimit = kotlinx.coroutines.flow.MutableStateFlow(15000.0)
-    val budgetLimit: StateFlow<Double> = _budgetLimit.asStateFlow()
+    val budgetLimit: StateFlow<Double> = ExpenseRepository.budgetLimit
 
-    fun setBudget(newBudget: Double) {
-        _budgetLimit.value = newBudget
+    init {
+        viewModelScope.launch {
+            try {
+                val progress = com.sanjaybalanm.smartspend.data.api.RetrofitClient.api.getBudgetProgress()
+                if (progress.budget_limit > 0) {
+                    ExpenseRepository.setBudget(progress.budget_limit)
+                }
+            } catch (e: Exception) {
+                println("Failed to fetch budget progress: ${e.message}")
+            }
+            // Trigger an initial sync of offline expenses and current budget
+            ExpenseRepository.syncDataToCloud(budgetLimit.value)
+        }
     }
 
-    val budgetProgress: StateFlow<Float> = kotlinx.coroutines.flow.combine(totalSpent, budgetLimit) { spent, limit ->
-        if (limit > 0) (spent / limit).toFloat().coerceIn(0f, 1f) else 0f
+    fun setBudget(newBudget: Double) {
+        ExpenseRepository.setBudget(newBudget)
+    }
+
+    val budgetProgress: StateFlow<Float> = ExpenseRepository.financialSummary.map { summary ->
+        summary?.let {
+            if (it.monthlyBudget > 0) (it.totalSpent / it.monthlyBudget).toFloat().coerceIn(0f, 1f) else 0f
+        } ?: 0f
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = 0f
+    )
+
+    val safeDailySpending: StateFlow<Double> = ExpenseRepository.financialSummary.map { summary ->
+        summary?.safeDailySpending ?: 0.0
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = 0.0
     )
 
     private val _aiInsight = kotlinx.coroutines.flow.MutableStateFlow("Tap 'Generate Insight ✨' to analyze your spending.")
@@ -57,6 +81,12 @@ class HomeViewModel : ViewModel() {
                 _aiInsight.value = insight
             }
             _isInsightLoading.value = false
+        }
+    }
+
+    fun deleteExpense(id: Int) {
+        viewModelScope.launch {
+            ExpenseRepository.deleteExpense(id)
         }
     }
 }

@@ -1,9 +1,12 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import os
 import models
 from database import engine
-from routers import users, expenses, budgets, categories
+from routers import users, expenses, budgets, categories, ai
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -26,6 +29,7 @@ app.include_router(users.router)
 app.include_router(categories.router)
 app.include_router(expenses.router)
 app.include_router(budgets.router)
+app.include_router(ai.router)
 
 @app.get("/")
 def read_root():

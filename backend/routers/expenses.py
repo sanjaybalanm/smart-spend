@@ -18,6 +18,14 @@ def create_expense(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
 ):
+    if expense.client_id:
+        existing = db.query(models.Expense).filter(
+            models.Expense.user_id == current_user.id,
+            models.Expense.client_id == expense.client_id
+        ).first()
+        if existing:
+            return existing
+
     db_expense = models.Expense(
         **expense.dict(exclude_unset=True),
         user_id=current_user.id

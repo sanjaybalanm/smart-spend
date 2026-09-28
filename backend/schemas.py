@@ -53,6 +53,8 @@ class ExpenseBase(BaseModel):
     payment_method: Optional[str] = None
     notes: Optional[str] = None
     location: Optional[str] = None
+    source: Optional[str] = "MANUAL"
+    client_id: Optional[str] = None
 
 class ExpenseCreate(ExpenseBase):
     pass
@@ -82,3 +84,81 @@ class BudgetResponse(BudgetBase):
 
     class Config:
         from_attributes = True
+
+# --- Phase 3 AI Schemas ---
+
+class AiHealthScoreResponse(BaseModel):
+    score: int
+    grade: str
+    why: str
+    going_well: str
+    improve: str
+    risk_level: str
+    risk_reason: str
+    estimated_month_end_spending: float
+
+class AiSpendingAnalysisResponse(BaseModel):
+    summary: str
+    recommendations: List[str]
+    risk: str
+
+class AiSavingRecommendation(BaseModel):
+    category: str
+    current_amount: float
+    suggested_amount: float
+    potential_saving: float
+
+class AiSavingRecommendationsResponse(BaseModel):
+    recommendations: List[AiSavingRecommendation]
+    total_potential_saving: float
+
+class AiSummaryResponse(BaseModel):
+    summary: str
+    top_category: str
+    highest_expense: float
+    budget_usage_percent: float
+    recommendation: str
+    potential_savings: float
+
+class AiQueryRequest(BaseModel):
+    question: str
+
+class AiQueryResponse(BaseModel):
+    answer: str
+
+class AiInsightResponse(BaseModel):
+    insight: str
+
+class ReceiptData(BaseModel):
+    merchant: str
+    amount: float
+    items: str
+
+# --- Phase 4 Purchase Advisor Schemas ---
+
+class SavingRecommendation(BaseModel):
+    category: str
+    amount_to_save: float
+
+class SavingPlan(BaseModel):
+    daily: float
+    weekly: float
+    estimated_weeks: int
+
+class PurchaseCheckRequest(BaseModel):
+    product_name: str
+    price: float
+    category: Optional[str] = None
+
+class PurchaseCheckResponse(BaseModel):
+    decision: str
+    current_budget: float
+    current_spending: float
+    remaining: float
+    purchase_price: float
+    remaining_after_purchase: float
+    projected_month_end_spending: float
+    financial_health: str
+    ai_explanation: str
+    saving_recommendations: List[SavingRecommendation]
+    saving_plan: Optional[SavingPlan] = None

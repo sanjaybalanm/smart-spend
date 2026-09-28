@@ -22,6 +22,7 @@ class User(Base):
     expenses = relationship("Expense", back_populates="user")
     budgets = relationship("Budget", back_populates="user")
     receipts = relationship("Receipt", back_populates="user")
+    ai_insight = relationship("AiInsightCache", back_populates="user", uselist=False)
 
 class Session(Base):
     __tablename__ = "sessions"
@@ -59,6 +60,8 @@ class Expense(Base):
     is_recurring = Column(Boolean, default=False)
     is_favorite = Column(Boolean, default=False)
     receipt_id = Column(String, ForeignKey("receipts.id"), nullable=True)
+    source = Column(String, default="MANUAL")
+    client_id = Column(String, unique=True, index=True, nullable=True)
     
     user = relationship("User", back_populates="expenses")
     category = relationship("ExpenseCategory", back_populates="expenses")
@@ -88,3 +91,13 @@ class Budget(Base):
     end_date = Column(DateTime(timezone=True), nullable=False)
     
     user = relationship("User", back_populates="budgets")
+
+class AiInsightCache(Base):
+    __tablename__ = "ai_insight_cache"
+
+    id = Column(String, primary_key=True, index=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(String, ForeignKey("users.id"), unique=True)
+    insight_text = Column(String, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=func.now())
+    
+    user = relationship("User", back_populates="ai_insight")

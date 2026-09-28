@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,17 +27,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sanjaybalanm.smartspend.data.ExpenseItem
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onNavigateToAddExpense: () -> Unit,
     onNavigateToAnalytics: () -> Unit,
+    onNavigateToCalendar: () -> Unit,
+    onNavigateToAiConsultant: () -> Unit,
+    onNavigateToPurchaseAdvisor: () -> Unit,
     viewModel: HomeViewModel = viewModel()
 ) {
     val expenses by viewModel.expenses.collectAsState()
     val totalSpent by viewModel.totalSpent.collectAsState()
     val budgetProgress by viewModel.budgetProgress.collectAsState()
+    val safeDailySpending by viewModel.safeDailySpending.collectAsState()
 
     // Smooth animation for progress bar
     val animatedProgress by animateFloatAsState(
@@ -87,8 +95,13 @@ fun HomeScreen(
                             fontWeight = FontWeight.ExtraBold,
                             color = Color.White
                         )
-                        IconButton(onClick = onNavigateToAnalytics) {
-                            Icon(Icons.Default.Info, contentDescription = "Analytics", tint = Color.White)
+                        Row {
+                            IconButton(onClick = onNavigateToCalendar) {
+                                Icon(Icons.Default.DateRange, contentDescription = "Calendar", tint = Color.White)
+                            }
+                            IconButton(onClick = onNavigateToAnalytics) {
+                                Icon(Icons.Default.Info, contentDescription = "Analytics", tint = Color.White)
+                            }
                         }
                     }
                     
@@ -149,15 +162,27 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     
                     // Animated Progress Bar
+                    val statusColor = when {
+                        animatedProgress < 0.5f -> Color(0xFF00E676) // Healthy
+                        animatedProgress < 0.75f -> Color(0xFFFFEB3B) // Normal
+                        animatedProgress < 0.85f -> Color(0xFFFF9800) // Caution
+                        animatedProgress < 1.0f -> Color(0xFFFF5722) // Warning
+                        else -> Color(0xFFFF5252) // Exceeded
+                    }
+
                     LinearProgressIndicator(
                         progress = animatedProgress,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(10.dp)
                             .clip(RoundedCornerShape(5.dp)),
-                        color = if (animatedProgress > 0.8f) Color(0xFFFF5252) else Color(0xFF00E676),
+                        color = statusColor,
                         trackColor = Color.White.copy(alpha = 0.2f)
                     )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text("Safe Daily Spending: ₹${String.format("%.2f", safeDailySpending)}", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 }
             }
 
@@ -171,7 +196,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
-                    .clickable { viewModel.generateInsight() },
+                    .clickable { onNavigateToAiConsultant() },
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFE0F7FA)), // Light Cyan
                 shape = RoundedCornerShape(16.dp),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
@@ -186,27 +211,79 @@ fun HomeScreen(
                         Text("✨", fontSize = 24.sp)
                     }
                     Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text("AI Insight", fontWeight = FontWeight.Bold, color = Color(0xFF006064))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("AI Consultant", fontWeight = FontWeight.Bold, color = Color(0xFF006064))
                         Text(
                             text = aiInsightText,
                             color = Color(0xFF00838F),
                             fontSize = 12.sp
                         )
                     }
+                    Text(
+                        text = "View Details",
+                        color = Color(0xFF00838F),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            // Can I Buy This? Card
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .clickable { onNavigateToPurchaseAdvisor() },
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0)), // Light Orange
+                shape = RoundedCornerShape(16.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("🛍️", fontSize = 24.sp)
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Can I Buy This?", fontWeight = FontWeight.Bold, color = Color(0xFFE65100))
+                        Text(
+                            text = "Check if a purchase fits your budget",
+                            color = Color(0xFFE65100),
+                            fontSize = 12.sp
+                        )
+                    }
+                    Text(
+                        text = "Check Now",
+                        color = Color(0xFFE65100),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
                 }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
             
-            Text(
-                text = "Recent Transactions",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 24.dp)
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp), 
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Recent Transactions",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = onNavigateToCalendar) {
+                    Text("View Calendar", color = Color(0xFF6200EA), fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Visible)
+                }
+            }
             
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             if (expenses.isEmpty()) {
                 // Beautiful Empty State
@@ -240,11 +317,16 @@ fun HomeScreen(
                 }
             } else {
                 LazyColumn(
-                    contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 80.dp),
+                    contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(expenses) { expense ->
-                        ExpenseCard(expense)
+                        ExpenseCard(
+                            expense = expense,
+                            onDelete = {
+                                viewModel.deleteExpense(expense.id)
+                            }
+                        )
                     }
                 }
             }
@@ -253,7 +335,34 @@ fun HomeScreen(
 }
 
 @Composable
-fun ExpenseCard(expense: ExpenseItem) {
+fun ExpenseCard(expense: ExpenseItem, onDelete: () -> Unit) {
+    val dateString = remember(expense.date) {
+        SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date(expense.date))
+    }
+
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete Expense") },
+            text = { Text("Are you sure you want to delete this expense?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteDialog = false
+                    onDelete()
+                }) {
+                    Text("Delete", color = Color(0xFFFF5252))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -286,15 +395,25 @@ fun ExpenseCard(expense: ExpenseItem) {
             
             Column(modifier = Modifier.weight(1f)) {
                 Text(expense.title, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.DarkGray)
-                Text(expense.date, color = Color.Gray, fontSize = 12.sp)
+                Text("$dateString • ${expense.time}", color = Color.Gray, fontSize = 12.sp)
             }
             
-            Text(
-                text = "-₹${String.format("%.2f", expense.amount)}",
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFFFF5252), // Modern Red
-                fontSize = 16.sp
-            )
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = "-₹${String.format("%.2f", expense.amount)}",
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFFFF5252), // Modern Red
+                    fontSize = 16.sp
+                )
+                Text(
+                    text = "Delete",
+                    fontSize = 12.sp,
+                    color = Color.Gray,
+                    modifier = Modifier
+                        .clickable { showDeleteDialog = true }
+                        .padding(top = 4.dp)
+                )
+            }
         }
     }
 }
